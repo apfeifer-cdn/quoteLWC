@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Margin_Reduction__c</fullName>
+    <description>Percentage points taken off the 1008-tier margin to price this tier when Adjustment Type is Margin. Price = LDP / (1 - (1008 margin - reduction)).</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>Percentage points below the 1008 margin, e.g. 2 means a 40% margin at 1008 becomes 38%.</inlineHelpText>
+    <label>Margin Reduction</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

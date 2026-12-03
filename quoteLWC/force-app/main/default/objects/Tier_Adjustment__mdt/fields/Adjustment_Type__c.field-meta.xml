@@ -20,6 +20,11 @@
                 <default>false</default>
                 <label>Percent</label>
             </value>
+            <value>
+                <fullName>Margin</fullName>
+                <default>false</default>
+                <label>Margin</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

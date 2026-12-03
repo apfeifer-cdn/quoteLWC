@@ -103,14 +103,14 @@
                 </template>
 
                 <!-- Estimate Breakdown -->
-                <template if:true={hasEstimate}>
+                <template if:true={showPriceBreakdown}>
                     <div class="slds-box slds-m-bottom_medium slds-theme_shade">
                         <h3 class="slds-text-heading_small slds-m-bottom_small">Estimate Breakdown</h3>
                         <table class="slds-table slds-table_cell-buffer slds-table_bordered">
                             <thead>
                                 <tr class="slds-line-height_reset">
                                     <th class="slds-text-title_caps" scope="col">Item</th>
-                                    <th class="slds-text-title_caps" scope="col">Unit Price</th>
+                                    <th class="slds-text-title_caps" scope="col">List Unit Price</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -130,11 +130,25 @@
                                 </template>
                             </tbody>
                             <tfoot>
+                                <template if:true={hasQuantityAdjustment}>
+                                    <tr>
+                                        <td>{quantityAdjustmentLabel}</td>
+                                        <td>
+                                            <lightning-formatted-number
+                                                value={quantityAdjustmentDisplay}
+                                                format-style="currency"
+                                                currency-code="USD"
+                                                minimum-fraction-digits="2"
+                                                maximum-fraction-digits="4">
+                                            </lightning-formatted-number>
+                                        </td>
+                                    </tr>
+                                </template>
                                 <tr class="slds-text-title_bold">
-                                    <td>Total Estimated Unit Price</td>
+                                    <td>{priceAtQuantityLabel}</td>
                                     <td>
                                         <lightning-formatted-number
-                                            value={estimateTotalPrice}
+                                            value={priceAtQuantity}
                                             format-style="currency"
                                             currency-code="USD"
                                             minimum-fraction-digits="2"
@@ -156,6 +170,25 @@
                         disabled={isConfirmDisabled}
                         class="slds-m-right_small">
                     </lightning-button>
+                    <lightning-button
+                        label="Cancel"
+                        variant="neutral"
+                        onclick={handleCancel}>
+                    </lightning-button>
+                </div>
+            </template>
+
+            <!-- No base style matched: let the user leave this screen -->
+            <template if:true={showNoEstimatorActions}>
+                <div class="slds-text-align_center slds-m-top_medium">
+                    <template if:true={canContinueWithoutEstimator}>
+                        <lightning-button
+                            label="Continue and Enter LDP Manually"
+                            variant="brand"
+                            onclick={handleContinueWithoutEstimator}
+                            class="slds-m-right_small">
+                        </lightning-button>
+                    </template>
                     <lightning-button
                         label="Cancel"
                         variant="neutral"
