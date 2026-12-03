@@ -7,6 +7,7 @@ public with sharing class QuoteProductController {
         @AuraEnabled public String adjustmentType;
         @AuraEnabled public Decimal dollarAdjustment;
         @AuraEnabled public Decimal percentDiscount;
+        @AuraEnabled public Decimal marginReduction;
 
         public Integer compareTo(Object other) {
             TierConfig otherTier = (TierConfig) other;
@@ -168,13 +169,15 @@ public with sharing class QuoteProductController {
             tc.adjustmentType = null;
             tc.dollarAdjustment = null;
             tc.percentDiscount = null;
+            tc.marginReduction = null;
             tierMap.put(tier.Quantity__c.intValue(), tc);
         }
 
         List<Tier_Adjustment__mdt> rawAdjustments = tierAdjustmentOverride != null
             ? tierAdjustmentOverride
             : [
-                SELECT Quantity__c, Adjustment_Type__c, Dollar_Adjustment__c, Percent_Discount__c
+                SELECT Quantity__c, Adjustment_Type__c, Dollar_Adjustment__c, Percent_Discount__c,
+                    Margin_Reduction__c
                 FROM Tier_Adjustment__mdt
             ];
 
@@ -184,6 +187,7 @@ public with sharing class QuoteProductController {
                 tc.adjustmentType = adj.Adjustment_Type__c;
                 tc.dollarAdjustment = adj.Dollar_Adjustment__c;
                 tc.percentDiscount = adj.Percent_Discount__c;
+                tc.marginReduction = adj.Margin_Reduction__c;
             }
         }
 

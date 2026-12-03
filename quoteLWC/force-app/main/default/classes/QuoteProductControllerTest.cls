@@ -112,7 +112,8 @@ private class QuoteProductControllerTest {
             new Quantity_Tier__mdt(Quantity__c = 10080, Sort_Order__c = 8, Is_Base_Tier__c = false)
         };
         QuoteProductController.tierAdjustmentOverride = new List<Tier_Adjustment__mdt>{
-            new Tier_Adjustment__mdt(Quantity__c = 144, Adjustment_Type__c = 'Dollar', Dollar_Adjustment__c = 1.10)
+            new Tier_Adjustment__mdt(Quantity__c = 144, Adjustment_Type__c = 'Dollar', Dollar_Adjustment__c = 1.10),
+            new Tier_Adjustment__mdt(Quantity__c = 2592, Adjustment_Type__c = 'Margin', Margin_Reduction__c = 2)
         };
 
         Test.startTest();
@@ -122,13 +123,22 @@ private class QuoteProductControllerTest {
         System.assert(tiers.size() > 0, 'Should return tier configuration from metadata');
 
         Boolean foundBaseTier = false;
+        Boolean foundMarginTier = false;
         for (QuoteProductController.TierConfig tc : tiers) {
             if (tc.isBaseTier) {
                 foundBaseTier = true;
                 System.assertEquals(1008, tc.quantity, 'Base tier should be quantity 1008');
             }
+            if (tc.quantity == 2592) {
+                foundMarginTier = true;
+                System.assertEquals('Margin', tc.adjustmentType, '2592 is priced by margin reduction');
+                System.assertEquals(2, tc.marginReduction, '2592 takes 2 points off the 1008 margin');
+            } else {
+                System.assertEquals(null, tc.marginReduction, 'Only Margin tiers carry a reduction');
+            }
         }
         System.assert(foundBaseTier, 'Should have a base tier configured');
+        System.assert(foundMarginTier, 'Should return the 2592 margin tier');
     }
 
     @IsTest

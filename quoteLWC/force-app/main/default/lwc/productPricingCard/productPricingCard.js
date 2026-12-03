@@ -4,6 +4,10 @@ import getManufacturerAirRates from '@salesforce/apex/QuoteProductController.get
 // Air pricing only available for tiers <= 1008
 const AIR_TIERS = new Set([144, 288, 576, 1008]);
 
+// Tiers above this quantity are priced from its margin, less the tier's
+// Tier_Adjustment__mdt.Margin_Reduction__c (percentage points).
+const MARGIN_ANCHOR_QTY = 1008;
+
 export default class ProductPricingCard extends LightningElement {
     @api product;
     @api tiers;
@@ -182,6 +186,57 @@ export default class ProductPricingCard extends LightningElement {
         return ldp > 0 && price > 0 ? this.round2((1 - (ldp / price)) * 100) : null;
     }
 
+    // Margin reduction in percentage points for a tier above 1008, or null when the
+    // tier is not configured with Adjustment_Type__c = 'Margin'.
+    marginReductionFor(qty) {
+        if (qty <= MARGIN_ANCHOR_QTY || !this.tierConfig) return null;
+        const adj = this.tierConfig.find(tc => Number(tc.quantity) === qty);
+        if (!adj || adj.adjustmentType !== 'Margin' || adj.marginReduction == null) return null;
+        const reduction = Number(adj.marginReduction);
+        return isNaN(reduction) ? null : reduction;
+    }
+
+    // Margin (fraction) of the 1008 tier as it currently stands, or null when the
+    // tier has no price or no LDP.
+    anchorMargin() {
+        const anchor = this._pricingRows.find(r => r.quantity === MARGIN_ANCHOR_QTY);
+        if (!anchor || !(anchor.oceanPrice > 0)) return null;
+        const ldp = this.getLdpForQuantity(MARGIN_ANCHOR_QTY);
+        return ldp > 0 ? 1 - (ldp / anchor.oceanPrice) : null;
+    }
+
+    // Price a tier above 1008 at (1008 margin - reduction): LDP / (1 - target margin).
+    // Returns undefined when the rule does not apply (tier not configured, or no LDP),
+    // so the row keeps its price; returns null when the 1008 margin is at or below the
+    // reduction, so the tier is left blank for the rep to price by hand.
+    marginStepPrice(qty, anchorMargin) {
+        const reduction = this.marginReductionFor(qty);
+        if (reduction == null || anchorMargin == null) return undefined;
+        const ldp = this.getLdpForQuantity(qty);
+        if (!(ldp > 0)) return undefined;
+        const target = anchorMargin - (reduction / 100);
+        if (!(target > 0) || target >= 1) return null;
+        return this.roundNickel(ldp / (1 - target));
+    }
+
+    // Re-price tiers above 1008 from the current 1008 margin. With onlyQty, only
+    // that tier is re-priced (used when its own LDP changes).
+    applyMarginSteps(onlyQty) {
+        const anchorMargin = this.anchorMargin();
+        if (anchorMargin == null) return;
+        this._pricingRows = this._pricingRows.map(row => {
+            if (onlyQty != null && row.quantity !== onlyQty) return row;
+            const price = this.marginStepPrice(row.quantity, anchorMargin);
+            if (price === undefined) return row;
+            if (price === null) return { ...row, oceanPrice: null, oceanMargin: null };
+            return {
+                ...row,
+                oceanPrice: price,
+                oceanMargin: this.marginFor(this.getLdpForQuantity(row.quantity), price)
+            };
+        });
+    }
+
     renderedCallback() {
         if (!this._initialized && this.tiers?.length > 0 && this.product) {
             this._initialized = true;
@@ -317,6 +372,7 @@ export default class ProductPricingCard extends LightningElement {
                 };
             });
 
+            this.applyMarginSteps();
             this.dispatchPricingChange();
             return;
         }
@@ -344,6 +400,7 @@ export default class ProductPricingCard extends LightningElement {
                 };
             });
 
+            this.applyMarginSteps();
             this.dispatchPricingChange();
             return;
         }
@@ -357,7 +414,8 @@ export default class ProductPricingCard extends LightningElement {
 
         // Non-Quick products (Simple and VariationParent) share the LDP/baseMargin
         // cascade: base-tier ocean price = LDP / (1 - baseMargin), other tiers derive
-        // via Tier_Adjustment__mdt (Dollar or Percent).
+        // via Tier_Adjustment__mdt (Dollar or Percent). Tiers above 1008 configured as
+        // 'Margin' are priced afterwards by applyMarginSteps.
         let baseOceanPrice = 0;
         if (!this.isQuickProduct && this.ldp > 0 && this.baseMargin > 0) {
             baseOceanPrice = this.ldp / (1 - this.baseMargin);
@@ -411,6 +469,7 @@ export default class ProductPricingCard extends LightningElement {
             };
         });
 
+        this.applyMarginSteps();
         this.dispatchPricingChange();
     }
 
@@ -441,6 +500,9 @@ export default class ProductPricingCard extends LightningElement {
         if (isBase && field === 'oceanPrice') {
             this.recalculateFromBase(newPrice);
         }
+        if (quantity === MARGIN_ANCHOR_QTY && field === 'oceanPrice') {
+            this.applyMarginSteps();
+        }
 
         this._pricingRows = [...this._pricingRows];
         this.dispatchPricingChange();
@@ -470,6 +532,13 @@ export default class ProductPricingCard extends LightningElement {
             oceanPrice: price,
             oceanMargin: this.marginFor(ldp, price)
         };
+        // A new 1008 LDP moves the 1008 margin, so every tier above it follows;
+        // a new LDP above 1008 re-prices that tier at its stepped margin.
+        if (quantity === MARGIN_ANCHOR_QTY) {
+            this.applyMarginSteps();
+        } else if (quantity > MARGIN_ANCHOR_QTY) {
+            this.applyMarginSteps(quantity);
+        }
         this._pricingRows = [...this._pricingRows];
         this.dispatchPricingChange();
     }
@@ -500,6 +569,9 @@ export default class ProductPricingCard extends LightningElement {
         // If base tier Ocean margin was edited, recalculate all other Ocean tiers
         if (isBase && field === 'oceanMargin' && newPrice != null) {
             this.recalculateFromBase(newPrice);
+        }
+        if (quantity === MARGIN_ANCHOR_QTY && field === 'oceanMargin' && newPrice != null) {
+            this.applyMarginSteps();
         }
 
         this._pricingRows = [...this._pricingRows];

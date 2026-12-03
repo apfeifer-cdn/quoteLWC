@@ -27,6 +27,30 @@ GM%      = 1 - LDP / sell price
 
 Mexico Quick Turn today: `LDP = tier FOB x 1.045 + 0.10`.
 
+### Tiers above 1008
+
+Every tier above 1008 is priced from the 1008 margin, less a fixed number of points:
+
+```
+price = LDP(tier) / (1 - (GM%(1008) - reduction)), rounded up to $0.05
+```
+
+| Tier | Reduction (points) |
+| --- | --- |
+| 2592 | 2 |
+| 5040 | 3 |
+| 10080 | 5 |
+| 20016 | 7 |
+| 50112 | 12 |
+
+The reductions are `Tier_Adjustment__mdt` records with `Adjustment_Type__c = Margin` and
+`Margin_Reduction__c`. The rule applies to Quick Turn, North American Custom and standard
+products. The 1008 margin is read from the card as it stands, so editing the 1008 price,
+margin or LDP re-prices every tier above it; editing one tier's LDP re-prices that tier.
+A rep can still overwrite any tier price afterwards. When the 1008 margin is at or below a
+tier's reduction, that tier is left blank to be priced by hand. Quick Turn tiers fall back
+to the list price schedule when no LDP is available.
+
 ### Where the numbers live
 
 | Data | Location |
