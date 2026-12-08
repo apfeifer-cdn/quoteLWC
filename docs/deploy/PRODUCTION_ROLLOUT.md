@@ -62,6 +62,10 @@ The load files in `docs/costing/load` carry **sandbox** Ids. `docs/deploy/build_
 matches every row to a production record by `ProductCode` (products) or `Name`
 (manufacturers) and writes files that hold only the Id and the loaded fields.
 
+Without Python: `docs/deploy/production_cost_load.xlsx` does the same matching with lookup
+formulas. Paste the two query results into it, fix any red rows, save each load sheet as CSV
+and load it with Data Loader. Its Instructions sheet has the steps.
+
 ### 2a. Give the loader access
 
 ```bash
