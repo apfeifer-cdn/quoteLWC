@@ -2,11 +2,8 @@
 
 Objects, fields, the `Quote_Cost_Data_Admin` permission set and custom metadata are already
 in production. This runbook covers the rest: the cost data, the code, verification and
-rollback. Set `PROD` to your production alias before you start:
-
-```bash
-export PROD=prod
-```
+rollback. The commands use `prod` as the production org alias; replace it if yours differs. Every
+command is on one line so it works in PowerShell and bash alike.
 
 Run every command from `quoteLWC/` (the folder with `sfdx-project.json`) unless a step says
 otherwise.
@@ -33,25 +30,23 @@ The five `Tier_Adjustment__mdt` records for tiers above 1008 changed from `Perce
 are already in production, standard (non-Quick Turn) products currently show blank prices
 for 2592 and up.**
 
-```bash
-sf data query --target-org $PROD --query "SELECT DeveloperName, Adjustment_Type__c, Percent_Discount__c, Margin_Reduction__c FROM Tier_Adjustment__mdt WHERE Quantity__c > 1008"
+```
+sf data query --target-org prod --query "SELECT DeveloperName, Adjustment_Type__c, Percent_Discount__c, Margin_Reduction__c FROM Tier_Adjustment__mdt WHERE Quantity__c > 1008"
 ```
 
 - `Percent`: nothing is wrong. Step 4 deploys the new records together with the code.
 - `Margin`: either finish steps 3 and 4 soon, or put the old records back until then (this
   takes seconds and runs no tests):
 
-```bash
-cd ../docs/deploy/rollback && sf project deploy start --source-dir force-app --target-org $PROD
+```
+cd ../docs/deploy/rollback
+sf project deploy start --source-dir force-app --target-org prod
 ```
 
 ## 1. Save a rollback copy of what production runs today
 
-```bash
-sf project retrieve start --target-org $PROD --output-dir ../docs/deploy/rollback-prod \
-  --metadata LightningComponentBundle:productPricingCard LightningComponentBundle:quoteEstimator \
-  LightningComponentBundle:quoteProductSelector LightningComponentBundle:quoteSummary \
-  ApexClass:QuoteProductController ApexClass:QuoteProductControllerTest ApexClass:ProductImageController
+```
+sf project retrieve start --target-org prod --output-dir ../docs/deploy/rollback-prod --metadata LightningComponentBundle:productPricingCard LightningComponentBundle:quoteEstimator LightningComponentBundle:quoteProductSelector LightningComponentBundle:quoteSummary ApexClass:QuoteProductController ApexClass:QuoteProductControllerTest ApexClass:ProductImageController
 ```
 
 Keep this folder until the rollout is signed off. Do not commit it to the branch.
@@ -68,30 +63,30 @@ and load it with Data Loader. Its Instructions sheet has the steps.
 
 ### 2a. Give the loader access
 
-```bash
-sf org assign permset --name Quote_Cost_Data_Admin --target-org $PROD
+```
+sf org assign permset --name Quote_Cost_Data_Admin --target-org prod
 ```
 
 Add `--on-behalf-of <username>` for anyone else who maintains costs.
 
 ### 2b. Export production Ids and build the load files
 
-```bash
+```
 cd ../docs/deploy
 python3 build_prod_loads.py --print-queries
 ```
 
 Run the two printed queries against production:
 
-```bash
-sf data query --target-org $PROD --result-format csv --query "<Product2 query>" > prod_products.csv
+```
+sf data query --target-org prod --result-format csv --query "<Product2 query>" > prod_products.csv
 ```
 
-```bash
-sf data query --target-org $PROD --result-format csv --query "<mfg__c query>" > prod_manufacturers.csv
+```
+sf data query --target-org prod --result-format csv --query "<mfg__c query>" > prod_manufacturers.csv
 ```
 
-```bash
+```
 python3 build_prod_loads.py --products prod_products.csv --manufacturers prod_manufacturers.csv --out prod-load
 ```
 
@@ -108,26 +103,26 @@ before loading. It holds the values set during sandbox testing.
 Product2 and mfg__c updates are keyed on Id, so re-running them is safe. Blank cells leave a
 field unchanged.
 
-```bash
-sf data upsert bulk --target-org $PROD --sobject Product2 --external-id Id --file prod-load/prod_blank_fob.csv --wait 10
+```
+sf data upsert bulk --target-org prod --sobject Product2 --external-id Id --file prod-load/prod_blank_fob.csv --wait 10
 ```
 
-```bash
-sf data upsert bulk --target-org $PROD --sobject Product2 --external-id Id --file prod-load/prod_decoration_costs.csv --wait 10
+```
+sf data upsert bulk --target-org prod --sobject Product2 --external-id Id --file prod-load/prod_decoration_costs.csv --wait 10
 ```
 
-```bash
-sf data upsert bulk --target-org $PROD --sobject mfg__c --external-id Id --file prod-load/prod_manufacturer_charges.csv --wait 10
+```
+sf data upsert bulk --target-org prod --sobject mfg__c --external-id Id --file prod-load/prod_manufacturer_charges.csv --wait 10
 ```
 
 Upcharges are inserts. Run this only if the query returns 0, or you will create duplicates:
 
-```bash
-sf data query --target-org $PROD --query "SELECT COUNT() FROM Manufacturer_Upcharge__c WHERE Manufacturer__r.Name = 'MLMX QT'"
+```
+sf data query --target-org prod --query "SELECT COUNT() FROM Manufacturer_Upcharge__c WHERE Manufacturer__r.Name = 'MLMX QT'"
 ```
 
-```bash
-sf data import bulk --target-org $PROD --sobject Manufacturer_Upcharge__c --file prod-load/prod_manufacturer_upcharges.csv --wait 10
+```
+sf data import bulk --target-org prod --sobject Manufacturer_Upcharge__c --file prod-load/prod_manufacturer_upcharges.csv --wait 10
 ```
 
 The Product2 updates fire the Product2 automation in production (ProductOpportunityTrigger,
@@ -136,16 +131,16 @@ peak hours and check for flow error emails afterwards.
 
 ### 2d. Verify
 
-```bash
-sf data query --target-org $PROD --query "SELECT COUNT() FROM Product2 WHERE Blank_FOB__c != null"
+```
+sf data query --target-org prod --query "SELECT COUNT() FROM Product2 WHERE Blank_FOB__c != null"
 ```
 
-```bash
-sf data query --target-org $PROD --query "SELECT COUNT() FROM Product2 WHERE Main_Decoration_Cost__c != null OR Additional_Location_Cost__c != null"
+```
+sf data query --target-org prod --query "SELECT COUNT() FROM Product2 WHERE Main_Decoration_Cost__c != null OR Additional_Location_Cost__c != null"
 ```
 
-```bash
-sf data query --target-org $PROD --query "SELECT Manufacturer__r.Name, Quantity_Lower_Bound__c, Quantity_Upper_Bound__c, Upcharge_Type__c, Value__c FROM Manufacturer_Upcharge__c ORDER BY Quantity_Lower_Bound__c"
+```
+sf data query --target-org prod --query "SELECT Manufacturer__r.Name, Quantity_Lower_Bound__c, Quantity_Upper_Bound__c, Upcharge_Type__c, Value__c FROM Manufacturer_Upcharge__c ORDER BY Quantity_Lower_Bound__c"
 ```
 
 Expect 34 or 35 Blank FOB rows (35 if `1800CT` was matched), 19 decoration rows and 4 upcharges.
@@ -154,27 +149,16 @@ Every manufacturer used by a Quick Turn or North American Custom product needs i
 charges filled in. Otherwise the card says the charges are missing and shows no LDP. This
 lists them:
 
-```bash
-sf data query --target-org $PROD --query "SELECT Manufacturer__r.Name, COUNT(Id) FROM Product2 WHERE IsActive = true AND Special_Program_SAP__c LIKE '%quick%' GROUP BY Manufacturer__r.Name"
+```
+sf data query --target-org prod --query "SELECT Manufacturer__r.Name, COUNT(Id) FROM Product2 WHERE IsActive = true AND Special_Program_SAP__c LIKE '%quick%' GROUP BY Manufacturer__r.Name"
 ```
 
 ## 3. Validate the code deploy
 
 Run this from `quoteLWC/` again. This is a check-only deploy. It runs the tests in production and changes nothing.
 
-```bash
-sf project deploy validate --target-org $PROD --test-level RunSpecifiedTests \
-  --tests QuoteProductControllerTest --tests QuoteCostServiceTest \
-  --source-dir force-app/main/default/classes/QuoteCostService.cls \
-  --source-dir force-app/main/default/classes/QuoteCostServiceTest.cls \
-  --source-dir force-app/main/default/classes/QuoteProductController.cls \
-  --source-dir force-app/main/default/classes/QuoteProductControllerTest.cls \
-  --source-dir force-app/main/default/classes/ProductImageController.cls \
-  --source-dir force-app/main/default/lwc/productPricingCard \
-  --source-dir force-app/main/default/lwc/quoteEstimator \
-  --source-dir force-app/main/default/lwc/quoteProductSelector \
-  --source-dir force-app/main/default/lwc/quoteSummary \
-  --source-dir force-app/main/default/customMetadata
+```
+sf project deploy validate --target-org prod --test-level RunSpecifiedTests --tests QuoteProductControllerTest --tests QuoteCostServiceTest --source-dir force-app/main/default/classes/QuoteCostService.cls --source-dir force-app/main/default/classes/QuoteCostServiceTest.cls --source-dir force-app/main/default/classes/QuoteProductController.cls --source-dir force-app/main/default/classes/QuoteProductControllerTest.cls --source-dir force-app/main/default/classes/ProductImageController.cls --source-dir force-app/main/default/lwc/productPricingCard --source-dir force-app/main/default/lwc/quoteEstimator --source-dir force-app/main/default/lwc/quoteProductSelector --source-dir force-app/main/default/lwc/quoteSummary --source-dir force-app/main/default/customMetadata
 ```
 
 Only changed components are listed. The Visualforce pages, the other Apex classes and the
@@ -192,8 +176,8 @@ production in the meantime.
 
 Pick a quiet window. Ask anyone with the Create Quote wizard open to finish or close it.
 
-```bash
-sf project deploy quick --target-org $PROD --job-id <job Id from step 3>
+```
+sf project deploy quick --target-org prod --job-id <job Id from step 3>
 ```
 
 It takes seconds and runs no tests again. Afterwards users refresh the browser (Ctrl+F5).
@@ -234,8 +218,9 @@ To roll back the screens, copy the four retrieved LWC bundle folders from `rollb
 into `docs/deploy/rollback/force-app/main/default/lwc/`. That folder is its own small project
 and already holds the old tier records. Then:
 
-```bash
-cd ../docs/deploy/rollback && sf project deploy start --source-dir force-app --target-org $PROD
+```
+cd ../docs/deploy/rollback
+sf project deploy start --source-dir force-app --target-org prod
 ```
 
 Copy the LWCs in only when you need to roll back, because step 0 deploys the same folder. To clear the loaded costs, upsert the same files with `#N/A` in place of
