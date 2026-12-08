@@ -163,7 +163,7 @@ sf data query --target-org $PROD --query "SELECT Manufacturer__r.Name, COUNT(Id)
 Run this from `quoteLWC/` again. This is a check-only deploy. It runs the tests in production and changes nothing.
 
 ```bash
-sf project deploy validate --target-org $PROD --test-level RunSpecifiedTests \
+sf project deploy validate --target-org prod --test-level RunSpecifiedTests \
   --tests QuoteProductControllerTest --tests QuoteCostServiceTest \
   --source-dir force-app/main/default/classes/QuoteCostService.cls \
   --source-dir force-app/main/default/classes/QuoteCostServiceTest.cls \
