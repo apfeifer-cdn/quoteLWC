@@ -140,12 +140,12 @@
                 <thead>
                     <tr class="slds-line-height_reset">
                         <th class="slds-text-title_caps" scope="col">Quantity</th>
-                        <template if:true={showLdpColumn}>
-                            <th class="slds-text-title_caps" scope="col">Est. LDP</th>
-                        </template>
                         <th class="slds-text-title_caps" scope="col">{priceColumnLabel}</th>
                         <template if:true={showMarginColumn}>
                             <th class="slds-text-title_caps" scope="col">{marginColumnLabel}</th>
+                        </template>
+                        <template if:true={showLdpColumn}>
+                            <th class="slds-text-title_caps" scope="col">Est. LDP</th>
                         </template>
                         <template if:true={hasAirTiers}>
                             <th class="slds-text-title_caps" scope="col">Air Price</th>
@@ -167,20 +167,6 @@
                                     </template>
                                 </div>
                             </td>
-                            <template if:true={showLdpColumn}>
-                                <td data-label="Estimated LDP">
-                                    <lightning-input
-                                        type="number"
-                                        formatter="currency"
-                                        step="0.0001"
-                                        value={row.ldp}
-                                        data-quantity={row.quantity}
-                                        onchange={handleTierLdpChange}
-                                        variant="label-hidden"
-                                        class="price-input">
-                                    </lightning-input>
-                                </td>
-                            </template>
                             <td data-label="Ocean Price">
                                 <lightning-input
                                     type="number"
@@ -206,6 +192,20 @@
                                         onchange={handleMarginChange}
                                         variant="label-hidden"
                                         class="margin-input">
+                                    </lightning-input>
+                                </td>
+                            </template>
+                            <template if:true={showLdpColumn}>
+                                <td data-label="Estimated LDP">
+                                    <lightning-input
+                                        type="number"
+                                        formatter="currency"
+                                        step="0.0001"
+                                        value={row.ldp}
+                                        data-quantity={row.quantity}
+                                        onchange={handleTierLdpChange}
+                                        variant="label-hidden"
+                                        class="price-input">
                                     </lightning-input>
                                 </td>
                             </template>
