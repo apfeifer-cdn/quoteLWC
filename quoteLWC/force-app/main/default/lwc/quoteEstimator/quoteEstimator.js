@@ -93,10 +93,26 @@ export default class QuoteEstimator extends LightningElement {
 
     get estimateItems() {
         if (!this.estimateResult) return [];
-        return this.estimateResult.items.map((item, idx) => ({
+        // Every line is shown at the selected quantity. The quantity adjustment (and
+        // nickel rounding) lands on the first line, the base style with its main
+        // decoration, so the lines add up to the estimated unit price.
+        const items = this.estimateResult.items || [];
+        const otherLines = items.slice(1).reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+        return items.map((item, idx) => ({
             ...item,
+            price: idx === 0 && this.priceAtQuantity != null
+                ? this.round4(this.priceAtQuantity - otherLines)
+                : item.price,
             key: 'item-' + idx
         }));
+    }
+
+    get hasMultipleItems() {
+        return this.estimateItems.length > 1;
+    }
+
+    get priceColumnLabel() {
+        return 'Unit Price at ' + this.displayQuantity + ' pcs';
     }
 
     get estimateTotalPrice() {
@@ -141,7 +157,7 @@ export default class QuoteEstimator extends LightningElement {
     }
 
     get priceAtQuantityLabel() {
-        return 'Estimated Unit Price at ' + this.displayQuantity + ' pcs';
+        return 'Estimated Unit Price';
     }
 
     // Price at the selected minimum quantity, using the same rule as the pricing card.
@@ -309,6 +325,10 @@ export default class QuoteEstimator extends LightningElement {
     }
 
     // --- Utilities ---
+
+    round4(val) {
+        return Math.round(val * 10000) / 10000;
+    }
 
     roundNickel(val) {
         return Math.ceil(val * 20) / 20;
