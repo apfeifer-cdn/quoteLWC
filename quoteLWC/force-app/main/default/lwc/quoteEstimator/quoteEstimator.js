@@ -140,18 +140,6 @@ export default class QuoteEstimator extends LightningElement {
         return isNaN(adj) ? 0 : adj;
     }
 
-    get hasQuantityAdjustment() {
-        return this.quantityAdjustment !== 0;
-    }
-
-    get quantityAdjustmentDisplay() {
-        return -this.quantityAdjustment;
-    }
-
-    get quantityAdjustmentLabel() {
-        return 'Adjustment from ' + this.effectiveAnchorQuantity + ' to ' + this.displayQuantity + ' pcs';
-    }
-
     get priceAtQuantityLabel() {
         return 'Estimated Unit Price at ' + this.displayQuantity + ' pcs';
     }
