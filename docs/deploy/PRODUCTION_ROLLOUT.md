@@ -158,16 +158,15 @@ sf data query --target-org prod --query "SELECT Manufacturer__r.Name, COUNT(Id) 
 Run this from `quoteLWC/` again. This is a check-only deploy. It runs the tests in production and changes nothing.
 
 ```
-sf project deploy validate --target-org prod --test-level RunSpecifiedTests --tests QuoteProductControllerTest --tests QuoteCostServiceTest --source-dir force-app/main/default/classes/QuoteCostService.cls --source-dir force-app/main/default/classes/QuoteCostServiceTest.cls --source-dir force-app/main/default/classes/QuoteProductController.cls --source-dir force-app/main/default/classes/QuoteProductControllerTest.cls --source-dir force-app/main/default/classes/ProductImageController.cls --source-dir force-app/main/default/lwc/productPricingCard --source-dir force-app/main/default/lwc/quoteEstimator --source-dir force-app/main/default/lwc/quoteProductSelector --source-dir force-app/main/default/lwc/quoteSummary --source-dir force-app/main/default/customMetadata
+sf project deploy validate --target-org prod --test-level RunSpecifiedTests --tests QuoteProductControllerTest --tests QuoteCostServiceTest --tests ProductImageControllerTest --source-dir force-app/main/default/classes/QuoteCostService.cls --source-dir force-app/main/default/classes/QuoteCostServiceTest.cls --source-dir force-app/main/default/classes/QuoteProductController.cls --source-dir force-app/main/default/classes/QuoteProductControllerTest.cls --source-dir force-app/main/default/classes/ProductImageController.cls --source-dir force-app/main/default/classes/ProductImageControllerTest.cls --source-dir force-app/main/default/lwc/productPricingCard --source-dir force-app/main/default/lwc/quoteEstimator --source-dir force-app/main/default/lwc/quoteProductSelector --source-dir force-app/main/default/lwc/quoteSummary --source-dir force-app/main/default/customMetadata
 ```
 
 Only changed components are listed. The Visualforce pages, the other Apex classes and the
 `Create_Quote_From_Opportunity` flow are unchanged. Deploying the flow would also add a new
 Draft version.
 
-Note the job Id it prints. If validation fails on code coverage for `ProductImageController`
-(the two test classes only exercise part of it), add production's existing test class for it
-with another `--tests` flag and validate again.
+Note the job Id it prints. `ProductImageControllerTest` covers `ProductImageController`; the
+other two test classes only touch one helper in it.
 
 A validation stays usable for 10 days. It is invalidated if any other Apex is deployed to
 production in the meantime.

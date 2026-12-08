@@ -762,7 +762,7 @@ private class QuoteProductControllerTest {
         insert opp;
 
         // Special program QuickTurnNAC marks a North American Custom product.
-        Product2 prod = buildProduct('NA Custom Cap', 'NAC-001', 'Simple', 4.00, 'TEST-OPP-NAC', null, null);
+        Product2 prod = buildProduct('NA Custom Cap', 'NAC-001', 'Simple', 4.00, 'TEST-OPP-NAC', oppAccount.Id, null);
         prod.Special_Program_SAP__c = 'QuickTurnNAC';
         insert prod;
         ensurePricebookEntry(stdPricebookId, prod.Id, 10.00);

@@ -72,7 +72,7 @@ private class QuoteCostServiceTest {
             f.baseStyle.Id, f.mainDecoration.Id, null, f.manufacturer.Id, TIERS);
         Test.stopTest();
 
-        System.assertEquals(true, result.available, result.message);
+        System.assertEquals(true, result.available, 'Cost not available: ' + result.message);
         System.assertEquals(6.9737, result.baseFob, 'Blank 6.2737 + flat embroidery 0.70');
         System.assertEquals(0.045, result.percentCharges);
         System.assertEquals(0.10, result.fixedCharges);
@@ -103,7 +103,7 @@ private class QuoteCostServiceTest {
             new List<String>{ f.mainDecoration.Id, f.secondLocation.Id, f.uncosted.Id },
             f.manufacturer.Id, new List<Integer>{ 576 });
 
-        System.assertEquals(true, result.available, result.message);
+        System.assertEquals(true, result.available, 'Cost not available: ' + result.message);
         // 6.2737 + 0.70 main + 0.49 second-location embroidery + 0.82 patch + 0 uncosted
         System.assertEquals(8.2837, result.baseFob);
         System.assertEquals(5, result.lines.size());
@@ -121,7 +121,7 @@ private class QuoteCostServiceTest {
         QuoteCostService.CostResult asAdditional = QuoteCostService.calculate(
             f.baseStyle.Id, f.mainDecoration.Id, new List<String>{ f.additionalOnly.Id },
             f.manufacturer.Id, new List<Integer>{ 576 });
-        System.assertEquals(true, asAdditional.available, asAdditional.message);
+        System.assertEquals(true, asAdditional.available, 'Cost not available: ' + asAdditional.message);
         System.assertEquals(7.2237, asAdditional.baseFob, '6.2737 + 0.70 + 0.25');
         System.assertEquals(0, asAdditional.warnings.size());
 
@@ -238,7 +238,7 @@ private class QuoteCostServiceTest {
             f.baseStyle.Id, f.mainDecoration.Id, new List<String>(), f.manufacturer.Id,
             new List<Decimal>{ 144, 576.0, null });
 
-        System.assertEquals(true, result.available, result.message);
+        System.assertEquals(true, result.available, 'Cost not available: ' + result.message);
         System.assertEquals(2, result.tiers.size());
         System.assertEquals(f.manufacturer.Id, result.manufacturerId);
     }
