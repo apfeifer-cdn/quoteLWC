@@ -97,6 +97,8 @@ keeps working without a cost.
 
 ## Deploy
 
+For production, follow `docs/deploy/PRODUCTION_ROLLOUT.md`: it loads cost data with production Ids, validates, quick-deploys and covers rollback.
+
 1. Validate first, running the two test classes:
 
 ```bash
