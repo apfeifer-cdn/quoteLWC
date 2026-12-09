@@ -110,7 +110,7 @@
                             <thead>
                                 <tr class="slds-line-height_reset">
                                     <th class="slds-text-title_caps" scope="col">Item</th>
-                                    <th class="slds-text-title_caps" scope="col">List Unit Price</th>
+                                    <th class="slds-text-title_caps" scope="col">{priceColumnLabel}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -129,21 +129,8 @@
                                     </tr>
                                 </template>
                             </tbody>
+                            <template if:true={hasMultipleItems}>
                             <tfoot>
-                                <template if:true={hasQuantityAdjustment}>
-                                    <tr>
-                                        <td>{quantityAdjustmentLabel}</td>
-                                        <td>
-                                            <lightning-formatted-number
-                                                value={quantityAdjustmentDisplay}
-                                                format-style="currency"
-                                                currency-code="USD"
-                                                minimum-fraction-digits="2"
-                                                maximum-fraction-digits="4">
-                                            </lightning-formatted-number>
-                                        </td>
-                                    </tr>
-                                </template>
                                 <tr class="slds-text-title_bold">
                                     <td>{priceAtQuantityLabel}</td>
                                     <td>
@@ -157,6 +144,7 @@
                                     </td>
                                 </tr>
                             </tfoot>
+                            </template>
                         </table>
                     </div>
                 </template>
