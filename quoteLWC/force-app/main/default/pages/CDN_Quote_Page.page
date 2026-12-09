@@ -58,6 +58,17 @@
                     margin: 0;
                     line-height: 1;
                 }
+                /* Quantity tier columns: never wrap a price, keep Ocean/Air lines
+                   tight and top-aligned, and give the last column the same room. */
+                th.tier, td.tier {
+                    white-space: nowrap;
+                    vertical-align: top;
+                    width: 1.7cm;
+                    min-width: 1.7cm;
+                }
+                td.tier div {
+                    line-height: 1.2;
+                }
                 .clearfix {
                     clear: both;
                 }
@@ -177,34 +188,34 @@
                             <th>Product</th>
                             <th>Production Lead Time</th>
                             <apex:outputPanel layout="none" rendered="{!has50112}">
-                                <th>50112</th>
+                                <th class="tier">50112</th>
                             </apex:outputPanel>
                             <apex:outputPanel layout="none" rendered="{!has20016}">
-                                <th>20016</th>
+                                <th class="tier">20016</th>
                             </apex:outputPanel>
                             <apex:outputPanel layout="none" rendered="{!has10080}">
-                                <th>10080</th>
+                                <th class="tier">10080</th>
                             </apex:outputPanel>
                             <apex:outputPanel layout="none" rendered="{!has5040}">
-                                <th>5040</th>
+                                <th class="tier">5040</th>
                             </apex:outputPanel>
                             <apex:outputPanel layout="none" rendered="{!has2592}">
-                                <th>2592</th>
+                                <th class="tier">2592</th>
                             </apex:outputPanel>
                             <apex:outputPanel layout="none" rendered="{!has1008}">
-                                <th>1008</th>
+                                <th class="tier">1008</th>
                             </apex:outputPanel>
                             <apex:outputPanel layout="none" rendered="{!has576}">
-                                <th>576</th>
+                                <th class="tier">576</th>
                             </apex:outputPanel>
                             <apex:outputPanel layout="none" rendered="{!has288}">
-                                <th>288</th>
+                                <th class="tier">288</th>
                             </apex:outputPanel>
                             <apex:outputPanel layout="none" rendered="{!has144}">
-                                <th>144</th>
+                                <th class="tier">144</th>
                             </apex:outputPanel>
                             <apex:outputPanel layout="none" rendered="{!has72}">
-                                <th>72</th>
+                                <th class="tier">72</th>
                             </apex:outputPanel>
                         </tr>
                     </thead>
@@ -242,97 +253,93 @@
                                     </apex:outputPanel>
                                 </td>
                                 <apex:outputPanel layout="none" rendered="{!has50112}">
-                                    <td>
-                                        <apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X50112_Ocean_Currency))}">
+                                    <td class="tier">
+                                        <div><apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X50112_Ocean_Currency))}">
                                             <apex:param value="{!item.X50112_Ocean_Currency}" />
-                                        </apex:outputText>
+                                        </apex:outputText></div>
                                     </td>
                                 </apex:outputPanel>
                                 <apex:outputPanel layout="none" rendered="{!has20016}">
-                                    <td>
-                                        <apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X20016_Ocean_Currency))}">
+                                    <td class="tier">
+                                        <div><apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X20016_Ocean_Currency))}">
                                             <apex:param value="{!item.X20016_Ocean_Currency}" />
-                                        </apex:outputText>
+                                        </apex:outputText></div>
                                     </td>
                                 </apex:outputPanel>
                                 <apex:outputPanel layout="none" rendered="{!has10080}">
-                                    <td>
-                                        <apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X10080_Ocean_Currency))}">
+                                    <td class="tier">
+                                        <div><apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X10080_Ocean_Currency))}">
                                             <apex:param value="{!item.X10080_Ocean_Currency}" />
-                                        </apex:outputText>
+                                        </apex:outputText></div>
                                     </td>
                                 </apex:outputPanel>
                                 <apex:outputPanel layout="none" rendered="{!has5040}">
-                                    <td>
-                                        <apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X5040_Ocean_Currency))}">
+                                    <td class="tier">
+                                        <div><apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X5040_Ocean_Currency))}">
                                             <apex:param value="{!item.X5040_Ocean_Currency}" />
-                                        </apex:outputText>
+                                        </apex:outputText></div>
                                     </td>
                                 </apex:outputPanel>
                                 <apex:outputPanel layout="none" rendered="{!has2592}">
-                                    <td>
-                                        <apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X2592_Ocean_Currency))}">
+                                    <td class="tier">
+                                        <div><apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X2592_Ocean_Currency))}">
                                             <apex:param value="{!item.X2592_Ocean_Currency}" />
-                                        </apex:outputText>
+                                        </apex:outputText></div>
                                     </td>
                                 </apex:outputPanel>
                                 <apex:outputPanel layout="none" rendered="{!has1008}">
-                                    <td>
-                                        <apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X1008_Ocean_Currency))}">
+                                    <td class="tier">
+                                        <div><apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X1008_Ocean_Currency))}">
                                             <apex:param value="{!item.X1008_Ocean_Currency}" />
-                                        </apex:outputText>
+                                        </apex:outputText></div>
                                         <apex:outputPanel layout="none" rendered="{!AND(item.ShowAir, NOT(ISNULL(item.X1008_Air_Currency)))}">
-                                            <br/>
-                                            <apex:outputText value="{0, number, currency}">
+                                            <div><apex:outputText value="{0, number, currency}">
                                                 <apex:param value="{!item.X1008_Air_Currency}" />
-                                            </apex:outputText>
+                                            </apex:outputText></div>
                                         </apex:outputPanel>
                                     </td>
                                 </apex:outputPanel>
                                 <apex:outputPanel layout="none" rendered="{!has576}">
-                                    <td>
-                                        <apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X576_Ocean_Currency))}">
+                                    <td class="tier">
+                                        <div><apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X576_Ocean_Currency))}">
                                             <apex:param value="{!item.X576_Ocean_Currency}" />
-                                        </apex:outputText>
+                                        </apex:outputText></div>
                                         <apex:outputPanel layout="none" rendered="{!AND(item.ShowAir, NOT(ISNULL(item.X576_Air_Currency)))}">
-                                            <br/>
-                                            <apex:outputText value="{0, number, currency}">
+                                            <div><apex:outputText value="{0, number, currency}">
                                                 <apex:param value="{!item.X576_Air_Currency}" />
-                                            </apex:outputText>
+                                            </apex:outputText></div>
                                         </apex:outputPanel>
                                     </td>
                                 </apex:outputPanel>
                                 <apex:outputPanel layout="none" rendered="{!has288}">
-                                    <td>
-                                        <apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X288_Ocean_Currency))}">
+                                    <td class="tier">
+                                        <div><apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X288_Ocean_Currency))}">
                                             <apex:param value="{!item.X288_Ocean_Currency}" />
-                                        </apex:outputText>
+                                        </apex:outputText></div>
                                         <apex:outputPanel layout="none" rendered="{!AND(item.ShowAir, NOT(ISNULL(item.X288_Air_Currency)))}">
-                                            <br/>
-                                            <apex:outputText value="{0, number, currency}">
+                                            <div><apex:outputText value="{0, number, currency}">
                                                 <apex:param value="{!item.X288_Air_Currency}" />
-                                            </apex:outputText>
+                                            </apex:outputText></div>
                                         </apex:outputPanel>
                                     </td>
                                 </apex:outputPanel>
                                 <apex:outputPanel layout="none" rendered="{!has144}">
-                                    <td>
-                                        <apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X144_Ocean_Currency))}">
+                                    <td class="tier">
+                                        <div><apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X144_Ocean_Currency))}">
                                             <apex:param value="{!item.X144_Ocean_Currency}" />
-                                        </apex:outputText>
+                                        </apex:outputText></div>
                                         <apex:outputPanel layout="none" rendered="{!AND(item.ShowAir, NOT(ISNULL(item.X144_Air_Currency)))}">
-                                            <br/>
-                                            <apex:outputText value="{0, number, currency}">
+                                            <div><apex:outputText value="{0, number, currency}">
                                                 <apex:param value="{!item.X144_Air_Currency}" />
-                                            </apex:outputText>
+                                            </apex:outputText></div>
                                         </apex:outputPanel>
                                     </td>
                                 </apex:outputPanel>
                                 <apex:outputPanel layout="none" rendered="{!has72}">
-                                    <td>
-                                        <apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X72_Ocean_Currency))}">
+                                    <td class="tier">
+                                        <div><apex:outputText value="{0, number, currency}" rendered="{!NOT(ISNULL(item.X72_Ocean_Currency))}">
                                             <apex:param value="{!item.X72_Ocean_Currency}" />
-                                        </apex:outputText>
+                                        </apex:outputText></div>
                                     </td>
                                 </apex:outputPanel>
                             </tr>
