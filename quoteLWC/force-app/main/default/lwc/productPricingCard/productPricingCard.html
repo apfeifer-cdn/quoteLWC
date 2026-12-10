@@ -119,6 +119,14 @@
                 </div>
             </template>
 
+            <template if:true={showBaseMarginNotice}>
+                <div class="slds-scoped-notification slds-media slds-media_center slds-scoped-notification_light slds-m-bottom_small" role="status">
+                    <div class="slds-media__body">
+                        <p>This account has no base margin. Enter a Base Margin (%) above to price each tier from its LDP.</p>
+                    </div>
+                </div>
+            </template>
+
             <template if:true={showCostNotice}>
                 <div class="slds-scoped-notification slds-media slds-media_center slds-scoped-notification_light slds-m-bottom_small" role="status">
                     <div class="slds-media__body">

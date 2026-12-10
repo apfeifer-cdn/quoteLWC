@@ -275,8 +275,10 @@ export default class QuoteProductSelector extends NavigationMixin(LightningEleme
         return this.currentOverride?.airLeadTime ?? 'Air: 7 Weeks';
     }
 
+    // Overseas products only. Quick Turn and North American Custom take the product's
+    // manufacturer as is; NA Custom's base margin is set on the pricing card.
     get isCurrentEditable() {
-        return !this.isQuickProduct;
+        return !this.isQuickLike;
     }
 
     get showCurrentLdp() {
@@ -286,9 +288,9 @@ export default class QuoteProductSelector extends NavigationMixin(LightningEleme
     }
 
     get showCurrentBaseMargin() {
-        // Base margin drives the ocean-price cascade for all non-Quick products.
-        // Quick products hide this field since their anchor price comes from the estimator.
-        return !this.isQuickProduct;
+        // Base margin drives the ocean-price cascade for overseas products. Quick Turn
+        // prices come from the estimator; NA Custom sets its margin on the pricing card.
+        return !this.isQuickLike;
     }
 
     get currentProductImageUrl() {

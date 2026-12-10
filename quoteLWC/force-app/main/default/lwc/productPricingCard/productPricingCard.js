@@ -170,6 +170,11 @@ export default class ProductPricingCard extends LightningElement {
         return this.usesTierLdp && !this.hasTierCosts;
     }
 
+    // Cost-plus prices are LDP / (1 - base margin), so nothing can be priced at 0%.
+    get showBaseMarginNotice() {
+        return this.costPlus && !this.isQuickProduct && !(this.baseMargin > 0 && this.baseMargin < 1);
+    }
+
     get showCostWarnings() {
         return this.usesTierLdp && this.hasTierCosts && !!this.costWarnings;
     }
