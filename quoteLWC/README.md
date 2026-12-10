@@ -92,7 +92,7 @@ keeps working without a cost.
 | Type | How it is identified | Sell price | Air |
 | --- | --- | --- | --- |
 | Quick Turn | `Special_Program_SAP__c` contains "quick" (other than `QuickTurnNAC`) | Authenticated list price, editable | hidden |
-| North American Custom | `Special_Program_SAP__c` = `QuickTurnNAC` | tier LDP / (1 - account base margin), editable. LDP is estimated from base style + decorations like Quick Turn; with no base style the rep enters it per tier | hidden |
+| North American Custom | `Special_Program_SAP__c` = `QuickTurnNAC` | tier LDP / (1 - account base margin, or 34% when the account has none), editable. LDP is estimated from base style + decorations like Quick Turn; with no base style the rep enters it per tier | hidden |
 | Everything else | | unchanged | unchanged |
 
 ## Deploy

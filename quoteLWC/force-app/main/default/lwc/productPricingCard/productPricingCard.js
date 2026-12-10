@@ -1,6 +1,9 @@
 import { LightningElement, api } from 'lwc';
 import getManufacturerAirRates from '@salesforce/apex/QuoteProductController.getManufacturerAirRates';
 
+// Base margin (percent) used when the product's account has none.
+const DEFAULT_BASE_MARGIN_PERCENT = 34;
+
 // Air pricing only available for tiers <= 1008
 const AIR_TIERS = new Set([144, 288, 576, 1008]);
 
@@ -69,7 +72,7 @@ export default class ProductPricingCard extends LightningElement {
         let raw;
         if (this._overrideBaseMargin != null) raw = this._overrideBaseMargin;
         else if (this.overrideBaseMargin != null) raw = this.overrideBaseMargin;
-        else raw = this.product?.Account__r?.Base_Margin_SAP__c || 0;
+        else raw = this.accountBaseMarginPercent;
         return raw / 100;
     }
 
@@ -117,7 +120,13 @@ export default class ProductPricingCard extends LightningElement {
         // Percent form (e.g. 35 for 35%) for the plain-number editable input.
         if (this._overrideBaseMargin != null) return this._overrideBaseMargin;
         if (this.overrideBaseMargin != null) return this.overrideBaseMargin;
-        return this.product?.Account__r?.Base_Margin_SAP__c || 0;
+        return this.accountBaseMarginPercent;
+    }
+
+    // Account base margin, or 34% when the account has none (blank or 0).
+    get accountBaseMarginPercent() {
+        const margin = Number(this.product?.Account__r?.Base_Margin_SAP__c);
+        return margin > 0 ? margin : DEFAULT_BASE_MARGIN_PERCENT;
     }
 
     get isEditable() {

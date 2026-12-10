@@ -19,6 +19,9 @@ const STEP_SUBMITTING = 'submitting';
 const STEP_DONE = 'done';
 const STEP_NO_PRODUCTS = 'no_products';
 
+// Base margin (percent) used when the product's account has none.
+const DEFAULT_BASE_MARGIN_PERCENT = 34;
+
 export default class QuoteProductSelector extends NavigationMixin(LightningElement) {
     // Flow input properties
     @api opportunityId;
@@ -239,7 +242,9 @@ export default class QuoteProductSelector extends NavigationMixin(LightningEleme
         // Raw percent form (e.g. 35) — matches Account.Base_Margin_SAP__c storage.
         const ov = this.currentOverride;
         if (ov?.baseMargin != null) return ov.baseMargin;
-        return this.currentProduct?.Account__r?.Base_Margin_SAP__c || 0;
+        // The account's base margin, or 34% when it has none (blank or 0).
+        const margin = Number(this.currentProduct?.Account__r?.Base_Margin_SAP__c);
+        return margin > 0 ? margin : DEFAULT_BASE_MARGIN_PERCENT;
     }
 
     get currentLdp() {
