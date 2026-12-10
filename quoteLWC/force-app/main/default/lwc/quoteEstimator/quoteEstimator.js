@@ -290,6 +290,67 @@ export default class QuoteEstimator extends LightningElement {
         }
     }
 
+    // --- North American Custom LDP build-up ---
+    // Same shape as the Quick Turn price build-up, but in cost: the blank's landed cost
+    // (its FOB with the quantity upcharge, percent charges and every per-piece charge)
+    // plus each decoration's landed cost (its FOB with the upcharge and percent charges).
+    // The lines add up to the estimated LDP at the selected minimum quantity.
+
+    get showLdpBreakdown() {
+        return this.costOnly && !!this.costResult && !this.isLoading;
+    }
+
+    get ldpBreakdownAvailable() {
+        return !!this.ldpBreakdownTier;
+    }
+
+    get ldpBreakdownMessage() {
+        return this.costResult?.message || 'LDP could not be estimated for this combination.';
+    }
+
+    get ldpBreakdownTier() {
+        const cost = this.costResult;
+        if (!cost?.available || !cost.lines?.length) return null;
+        const tier = (cost.tiers || []).find(t => Number(t.quantity) === this.displayQuantity);
+        return tier && tier.ldp != null ? tier : null;
+    }
+
+    get ldpBreakdownItems() {
+        const tier = this.ldpBreakdownTier;
+        if (!tier) return [];
+        const cost = this.costResult;
+        const multiplier = tier.upchargeType === 'Multiplier' && tier.upchargeValue != null
+            ? Number(tier.upchargeValue) : 1;
+        const landed = 1 + (Number(cost.percentCharges) || 0);
+        const decorations = cost.lines.slice(1).map((line, idx) => ({
+            key: 'ldp-' + (idx + 1),
+            label: line.label,
+            price: this.round4((Number(line.cost) || 0) * multiplier * landed)
+        }));
+        const decorationTotal = decorations.reduce((sum, d) => sum + d.price, 0);
+        // The blank carries any dollar upcharge, the per-piece charges and the rounding,
+        // so the lines always add up to the LDP the pricing card uses.
+        const blank = {
+            key: 'ldp-0',
+            label: cost.lines[0].label,
+            price: this.round4(Number(tier.ldp) - decorationTotal)
+        };
+        return [blank, ...decorations];
+    }
+
+    get ldpBreakdownTotal() {
+        return this.ldpBreakdownTier ? Number(this.ldpBreakdownTier.ldp) : null;
+    }
+
+    get ldpColumnLabel() {
+        return 'LDP at ' + this.displayQuantity + ' pcs';
+    }
+
+    get ldpBreakdownWarnings() {
+        const warnings = this.costResult?.warnings;
+        return warnings?.length ? warnings.join(' ') : null;
+    }
+
     get costQuantities() {
         const set = new Set((this.quantities || []).map(Number).filter(q => q > 0));
         set.add(this.displayQuantity);

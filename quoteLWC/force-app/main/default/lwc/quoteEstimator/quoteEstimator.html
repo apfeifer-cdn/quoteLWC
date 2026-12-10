@@ -149,6 +149,59 @@
                     </div>
                 </template>
 
+                <!-- LDP build-up (North American Custom) -->
+                <template if:true={showLdpBreakdown}>
+                    <div class="slds-box slds-m-bottom_medium slds-theme_shade">
+                        <h3 class="slds-text-heading_small slds-m-bottom_small">LDP Breakdown</h3>
+                        <template if:true={ldpBreakdownAvailable}>
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                                <thead>
+                                    <tr class="slds-line-height_reset">
+                                        <th class="slds-text-title_caps" scope="col">Item</th>
+                                        <th class="slds-text-title_caps" scope="col">{ldpColumnLabel}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={ldpBreakdownItems} for:item="item">
+                                        <tr key={item.key}>
+                                            <td>{item.label}</td>
+                                            <td>
+                                                <lightning-formatted-number
+                                                    value={item.price}
+                                                    format-style="currency"
+                                                    currency-code="USD"
+                                                    minimum-fraction-digits="2"
+                                                    maximum-fraction-digits="4">
+                                                </lightning-formatted-number>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="slds-text-title_bold">
+                                        <td>Estimated LDP</td>
+                                        <td>
+                                            <lightning-formatted-number
+                                                value={ldpBreakdownTotal}
+                                                format-style="currency"
+                                                currency-code="USD"
+                                                minimum-fraction-digits="2"
+                                                maximum-fraction-digits="4">
+                                            </lightning-formatted-number>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                            <template if:true={ldpBreakdownWarnings}>
+                                <p class="slds-text-body_small slds-m-top_x-small">{ldpBreakdownWarnings}</p>
+                            </template>
+                        </template>
+                        <template if:false={ldpBreakdownAvailable}>
+                            <p>{ldpBreakdownMessage}</p>
+                        </template>
+                    </div>
+                </template>
+
                 <!-- Action Buttons -->
                 <div class="slds-text-align_center slds-m-top_medium">
                     <lightning-button
