@@ -448,7 +448,9 @@ public with sharing class QuoteProductController {
 
     /**
      * Resolve the tier-pricing inputs anchored on a base-style Product2.
-     *   1. Base style Product2 matched by CDN_Style_ID_SAP__c → ProductCode
+     *   1. Base style Product2 matched by CDN_Style_ID_SAP__c → ProductCode, set up
+     *      for the estimator (Estimator__c = 'Product'); other products sharing the
+     *      code are ignored
      *   2. Authenticated pricebook (shared lookup)
      *   3. PricebookEntry on Authenticated pricebook → MOQ price (optional)
      *   4. ProductQuantityRule → PurchaseQuantityRule.Minimum → anchor tier (optional)
@@ -468,7 +470,9 @@ public with sharing class QuoteProductController {
         }
 
         List<Product2> bases = [
-            SELECT Id FROM Product2 WHERE ProductCode = :cdnStyleId LIMIT 1
+            SELECT Id FROM Product2
+            WHERE ProductCode = :cdnStyleId AND Estimator__c = 'Product'
+            LIMIT 1
         ];
         if (bases.isEmpty()) {
             return null;

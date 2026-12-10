@@ -609,6 +609,7 @@ private class QuoteProductControllerTest {
         Product2 baseStyle = new Product2(
             Name = 'Base Style 72',
             ProductCode = 'STYLE-72',
+            Estimator__c = 'Product',
             IsActive = true
         );
         insert baseStyle;
@@ -686,10 +687,41 @@ private class QuoteProductControllerTest {
     }
 
     @IsTest
+    static void testGetBaseStylePricingUsesOnlyTheEstimatorStyle() {
+        Id stdPricebookId = Test.getStandardPricebookId();
+        Pricebook2 authPb = new Pricebook2(Name = 'Authenticated Dup PB', IsActive = true);
+        insert authPb;
+
+        // Same code twice: inserted first is a product that is not set up for the
+        // estimator and has no Authenticated price.
+        Product2 notEstimator = new Product2(Name = 'Dup Style (catalog)', ProductCode = 'DUP-STYLE', IsActive = true);
+        insert notEstimator;
+        Product2 estimatorStyle = new Product2(Name = 'Dup Style (estimator)', ProductCode = 'DUP-STYLE',
+            Estimator__c = 'Product', IsActive = true);
+        insert estimatorStyle;
+
+        ensurePricebookEntry(stdPricebookId, estimatorStyle.Id, 1.00);
+        insert new PricebookEntry(Pricebook2Id = authPb.Id, Product2Id = estimatorStyle.Id,
+            UnitPrice = 9.10, IsActive = true);
+
+        Test.startTest();
+        QuoteProductController.BaseStylePricing result =
+            QuoteProductController.getBaseStylePricing('DUP-STYLE');
+        QuoteProductController.BaseStylePricing noEstimatorStyle =
+            QuoteProductController.getBaseStylePricing('OTHER-001');
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'The estimator style is found');
+        System.assertEquals(9.10, result.moqPrice, 'Price comes from the estimator style, not the duplicate');
+        System.assertEquals(null, noEstimatorStyle, 'A code with no estimator style returns nothing');
+    }
+
+    @IsTest
     static void testGetBaseStylePricingNoAuthPricebook() {
         Product2 baseStyle = new Product2(
             Name = 'Lonely Base Style',
             ProductCode = 'LONELY-001',
+            Estimator__c = 'Product',
             IsActive = true
         );
         insert baseStyle;
