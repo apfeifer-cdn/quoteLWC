@@ -20,7 +20,7 @@
                                 <div class="slds-form-element__static">{product.ProductCode}</div>
                             </div>
                         </div>
-                        <template if:true={isQuickProduct}>
+                        <template if:true={showBaseStyle}>
                             <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
                                 <div class="slds-form-element">
                                     <span class="slds-form-element__label">Base Style</span>
@@ -30,7 +30,7 @@
                         </template>
                         <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
                             <div class="slds-form-element">
-                                <template if:true={isEditable}>
+                                <template if:true={canEditManufacturer}>
                                     <lightning-record-picker
                                         label="Manufacturer"
                                         placeholder="Search manufacturers..."
@@ -39,7 +39,7 @@
                                         onchange={handleManufacturerChange}>
                                     </lightning-record-picker>
                                 </template>
-                                <template if:false={isEditable}>
+                                <template if:false={canEditManufacturer}>
                                     <span class="slds-form-element__label">Manufacturer</span>
                                     <div class="slds-form-element__static">{manufacturerName}</div>
                                 </template>

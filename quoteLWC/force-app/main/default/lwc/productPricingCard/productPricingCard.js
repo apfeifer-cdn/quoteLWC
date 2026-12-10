@@ -83,9 +83,19 @@ export default class ProductPricingCard extends LightningElement {
         return !!this.tierCosts && Object.keys(this.tierCosts).length > 0;
     }
 
-    // Quick Turn and cost-plus cards track an LDP per tier that the user can edit.
+    // Quick Turn and North American Custom (cost-plus) track an LDP per tier, estimated
+    // from base style + decorations or entered by the rep. Neither uses the header LDP.
     get usesTierLdp() {
-        return this.isQuickProduct || (this.costPlus && this.hasTierCosts);
+        return this.isQuickProduct || this.costPlus;
+    }
+
+    get showBaseStyle() {
+        return this.usesTierLdp;
+    }
+
+    // The card's manufacturer only drives Air rates, which these products never show.
+    get canEditManufacturer() {
+        return this.isEditable && !this.usesTierLdp;
     }
 
     getLdpForQuantity(qty) {
@@ -94,10 +104,8 @@ export default class ProductPricingCard extends LightningElement {
             const row = this._pricingRows.find(r => r.quantity === qty);
             if (row && row.ldp != null) return row.ldp;
             const calculated = this.tierCosts ? Number(this.tierCosts[qty]) : NaN;
-            if (calculated > 0) return calculated;
-            // Cost-plus without a calculated cost falls back to the header LDP below.
-            // Quick Turn has no header LDP, so its margin stays blank until one is entered.
-            if (this.isQuickProduct) return 0;
+            // No estimate: margin (and a cost-plus price) stays blank until the rep enters an LDP.
+            return calculated > 0 ? calculated : 0;
         }
         const tierField = { 144: 'LDP_144_SAP__c', 288: 'LDP_288_SAP__c', 432: 'LDP_432_SAP__c' };
         const field = tierField[qty];
@@ -168,7 +176,9 @@ export default class ProductPricingCard extends LightningElement {
 
     get costNoticeText() {
         const reason = this.costMessage ? this.costMessage + ' ' : 'No estimated LDP is available for this product. ';
-        return reason + 'Enter an LDP per tier to see margin.';
+        return reason + (this.costPlus
+            ? 'Enter an LDP per tier to price it at the base margin.'
+            : 'Enter an LDP per tier to see margin.');
     }
 
     get showBaseMargin() {
@@ -378,8 +388,9 @@ export default class ProductPricingCard extends LightningElement {
         }
 
         // Cost-plus mode (North American Custom): every tier is priced from its own
-        // estimated LDP at the account base margin. No base tier, no Air.
-        if (!this.isQuickProduct && this.costPlus && this.hasTierCosts) {
+        // estimated LDP at the account base margin. No base tier, no Air. Tiers without
+        // an LDP stay blank until the rep enters one.
+        if (!this.isQuickProduct && this.costPlus) {
             const margin = this.baseMargin;
             this._pricingRows = this.tiers.map(tier => {
                 const qty = tier.quantity;

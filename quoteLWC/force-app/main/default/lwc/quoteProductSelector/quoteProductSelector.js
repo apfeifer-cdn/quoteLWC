@@ -119,9 +119,10 @@ export default class QuoteProductSelector extends NavigationMixin(LightningEleme
     }
 
     get usesEstimator() {
-        // North American Custom needs a base style to cost from; without one the user
-        // enters LDP by hand on the pricing card.
-        return this.isQuickProduct || (this.isNaCustom && !!this.currentBaseStyleCode);
+        // North American Custom is costed like Quick Turn: base style + decorations.
+        // Without a matching base style the estimator offers to continue and enter
+        // the LDP per tier by hand.
+        return this.isQuickLike;
     }
 
     get currentTierCosts() {
@@ -279,9 +280,9 @@ export default class QuoteProductSelector extends NavigationMixin(LightningEleme
     }
 
     get showCurrentLdp() {
-        // LDP drives the base-tier cascade for all non-Quick products (Simple and
-        // VariationParent). Quick products derive their anchor price from the estimator.
-        return !this.isQuickProduct;
+        // LDP drives the base-tier cascade for overseas products only. Quick Turn and
+        // North American Custom get an estimated LDP per tier from the estimator.
+        return !this.isQuickLike;
     }
 
     get showCurrentBaseMargin() {
